@@ -928,28 +928,31 @@ tasks.register("useful_scripts", Zip) {
   doLast { if (debug) logger.lifecycle("${path} END") }
 }
 
-def cmtOpenPath = "${rootDir}/../MoneydanceOpen"
-def cmtMxt      = file("${cmtOpenPath}/dist/contextmenutools.mxt")
-def cmtReadme   = file("${cmtOpenPath}/src/com/moneydance/modules/features/contextmenutools/readme.txt")
+def openPath = "${rootDir}/../MoneydanceOpen"
 
-tasks.register("copy_contextmenutools", Zip) {
-  group = "BUILD EXTENSION"
-  description = "Copy Context Menu Tools .mxt from MoneydanceOpen into dist and create its zip bundle"
+def registerOpenCopy = { String feature, String title ->
+  def mxt    = file("${openPath}/dist/${feature}.mxt")
+  def readme = file("${openPath}/src/com/moneydance/modules/features/${feature}/readme.txt")
 
-  dependsOn("ensureDist")
-
-  archiveFileName.set("contextmenutools.zip")
-  destinationDirectory.set(file(distPath))
-
-  from(cmtMxt)
-  from(cmtReadme) { rename { "contextmenutools_readme.txt" } }
-
-  doFirst {
-    if (!cmtMxt.exists()) throw new GradleException("Build Context Menu Tools in MoneydanceOpen first - missing: ${cmtMxt}")
-    copy { from(cmtMxt); into(distPath) }
+  tasks.register("copy_${feature}", Zip) {
+    group = "BUILD EXTENSION"
+    description = "Copy ${title} .mxt from MoneydanceOpen into dist and create its zip bundle"
+    dependsOn("ensureDist")
+    archiveFileName.set("${feature}.zip")
+    destinationDirectory.set(file(distPath))
+    from(mxt)
+    from(readme) { rename { "${feature}_readme.txt" } }
+    doFirst {
+      if (!mxt.exists()) throw new GradleException("Build ${title} in MoneydanceOpen first - missing: ${mxt}")
+      copy { from(mxt); into(distPath) }
+    }
+    doLast { logger.lifecycle("Copied ${mxt} and created ${distPath}/${feature}.zip") }
   }
-  doLast { logger.lifecycle("Copied ${cmtMxt} and created ${distPath}/contextmenutools.zip") }
 }
+
+registerOpenCopy("contextmenutools", "Context Menu Tools")
+registerOpenCopy("autorun", "AutoRun")
+registerOpenCopy("dashboard", "Dashboard")
 
 // register tasks to allow push to IK's Open project folders - don't do this unless you really know what you are doing!
 if (allowPushIKOpen) {
