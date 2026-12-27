@@ -10,6 +10,8 @@ New here? See [How to install](#how-to-install) at the bottom of this page.
 
 ***
 
+<a id="latestupdates"></a>
+
 ### Getting updates
 
 Check Moneydance's Extensions > Manage Extensions menu first for updates.
@@ -18,6 +20,8 @@ New versions are released in three steps:
 1. Latest - here on this site (unsigned) - always the newest
 2. Preview - on Infinite Kind's preview site (signed) - may be a little older
 3. Official - in Moneydance: Extensions > Manage Extensions (signed) - may be older still
+
+- <a href="https://github.com/yogi1967/MoneydancePythonScripts/tree/master/dist">All latest zips (unsigned)</a> - includes extensions not explicitly listed on this page
 
 ***
 
