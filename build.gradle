@@ -953,7 +953,7 @@ def registerOpenCopy = { String feature, String title ->
 registerOpenCopy("contextmenutools", "Context Menu Tools")
 registerOpenCopy("autorun", "AutoRun")
 registerOpenCopy("dashboard", "Dashboard")
-registerOpenCopy("securityquoteload", "Dashboard")
+registerOpenCopy("securityquoteload", "Quote Loader")
 
 // register tasks to allow push to IK's Open project folders - don't do this unless you really know what you are doing!
 if (allowPushIKOpen) {
