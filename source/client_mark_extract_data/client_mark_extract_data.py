@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 # -*- coding: UTF-8 -*-
 
-# client_mark_extract_data.py - build: 1009 June 2026 - Stuart Beesley (based on: extract_data build: 1036)
+# client_mark_extract_data.py - build: 1010 December 2026 - Stuart Beesley (based on: extract_data build: 1036)
 
 # Written specifically for Mark McClintock
 
@@ -70,6 +70,7 @@
 # build: 1008 - Upgrade MyCostCalculation to v10 for MD2026(5500)
 # build: 1009 - fix for EIT with security splits now allowing multi-same-day as of MD2026(5501)
 # build: 1010 - Upgrade MyCostCalculation to v11 for MD2027(5511); and again from 5512 (CC fixes and CapitalGainResult)
+# build: 1010 - Upgrade MyCostCalculation to v16 for MD2027(5515); latest backport with TxnSortOrder.DATE_THEN_AMOUNT sort fix
 
 # CUSTOMIZE AND COPY THIS ##############################################################################################
 # CUSTOMIZE AND COPY THIS ##############################################################################################
@@ -77,7 +78,7 @@
 
 # SET THESE LINES
 myModuleID = u"client_mark_extract_data"
-version_build = "1009"
+version_build = "1010"
 MIN_BUILD_REQD = 3056    # 2021.1 Build 3056 is when Python extensions became fully functional (with .unload() method for example)
 _I_CAN_RUN_AS_DEVELOPER_CONSOLE_SCRIPT = False
 
@@ -405,11 +406,11 @@ else:
     # END SET THESE VARIABLES FOR ALL SCRIPTS ##############################################################################
 
     # >>> THIS SCRIPT'S IMPORTS ############################################################################################
-    from com.infinitekind.moneydance.model import DateRange, TxnSet, InvestFields, InvestTxnType
+    from com.infinitekind.moneydance.model import DateRange, TxnSet, InvestFields, InvestTxnType, TxnSortOrder
     # from com.infinitekind.moneydance.model import CostCalculation, CapitalGainResult
     from com.moneydance.apps.md.controller.time import TimeInterval, TimeIntervalUtil                                   # noqa
 
-    from java.util import HashMap, HashSet, Hashtable, LinkedHashSet
+    from java.util import Collections, HashMap, HashSet, Hashtable, LinkedHashSet
 
     # from extract_account_registers_csv & extract_investment_transactions_csv
     from copy import deepcopy
@@ -3473,7 +3474,7 @@ Visit: %s (Author's site)
 
 
     class MyCostCalculation:
-        """CostBasis calculation engine (v15). Backport of MD's CostCalculation().
+        """CostBasis calculation engine (v16). Backport of MD's CostCalculation().
         # v2: LOT control fixes
         # v3: added isCostBasisValid()
         # v4: don't incl. fees on misc inc/exp in cbasis with lots, ...fixes for  capital gains to work
@@ -3484,6 +3485,7 @@ Visit: %s (Author's site)
         # v10: MD2026(5500) applied latest fixes, v11: MD2027(5511) applied latest fixes, v12: MD2027(5512) applied latest fixes
         # v13: MD2027(5512) fixed for preparedTxns and obtainCurrentBalanceToo
         # v15: MD2027(5512) applied latest fixes (own-date shares, lot validity walk, tiny sale after a split, available LT/ST shares), tax date support, now uses MyCapitalGainResult
+        # v16: MD2027(5515) applied latest fixes (with TxnSortOrder.DATE_THEN_AMOUNT sort fix)
         """
         # KDoc:
         #Class rewritten/fixed by Stuart Beesley February 2024 - since MD2024(5100)
@@ -3538,7 +3540,7 @@ Visit: %s (Author's site)
         #
 
         COST_DEBUG = False
-        VERSION = 15
+        VERSION = 16
 
         # Calculates the obsolete U.S. IRS double-category average cost figures (LT/ST shares held before each sale).
         # The IRS withdrew the method in 2011. Currently on; it will be off by default in a future release.
@@ -3601,7 +3603,9 @@ Visit: %s (Author's site)
                             it.getDateInt(), it.getSplitAmount()) for it in self.getUnmatchedSellTxns())
                 myPrint("B", "... invalid cost basis txns: %s" %(invalidStr))
 
-            self.txns.sortWithComparator(TxnUtil.DATE_THEN_AMOUNT_COMPARATOR.reversed())        # Most recent date first by index
+            # CHANGED FOR THE BACKPORT - uses TxnSortOrder, not TxnUtil.DATE_THEN_AMOUNT_COMPARATOR (as Moneydance's own CostCalculation does):
+            # before build 5512 that one can sort large same-day trades the wrong way round.
+            self.txns.sortWithComparator(Collections.reverseOrder(TxnSortOrder.DATE_THEN_AMOUNT))   # Most recent date first by index
             if unRealizedSaleTxn is not None: self.txns.insertTxnAt(unRealizedSaleTxn, 0)       # Always insert as first/most recent txn
 
             self.asOfDate = self.deriveRealBalanceDateInt()
@@ -4289,7 +4293,7 @@ Visit: %s (Author's site)
             for gain in gains:
                 if (gain.getTxn() is not None and not (self.unRealizedSaleTxn is not None and gain.getTxn() == self.unRealizedSaleTxn)): sales.append(gain)
                 else: others.append(gain)
-            # arrives in CC order (date, then shares largest first - TxnUtil.DATE_THEN_AMOUNT_COMPARATOR); the sort is stable,
+            # arrives in CC order (date, then shares largest first - TxnSortOrder.DATE_THEN_AMOUNT); the sort is stable,
             # so same-day sales keep that order - no UUID tie-break, which would reorder them at random
             sales.sort(key=lambda sale: (sale.getTxn().getTaxDateInt(), sale.getTxn().getDateInt()))
             return sales + others
