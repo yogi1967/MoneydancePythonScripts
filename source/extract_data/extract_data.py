@@ -130,6 +130,7 @@
 # build: 1052 - Reminders now use deferred reminders on MD2027: future list shows each one's own date, amount and account, NextDue shows the moved date, new SavedOneOffInstances column (previously showed the scheduled date and master amount)
 # build: 1052 - Option windows now scroll at a normal speed with the mouse wheel (previously one pixel per step on Windows)
 # build: 1052 - Upgrade MyCostCalculation to v16 for MD2027(5515); latest backport with TxnSortOrder.DATE_THEN_AMOUNT sort fix
+# build: 1052 - BUGFIX: last fiscal year now ends on 29th February in leap years (previously 28th)
 # build: 1052 - ???
 
 # todo - EAR: Switch to 'proper' usage of DateRangeChooser() (rather than my own 'copy')

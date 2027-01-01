@@ -742,12 +742,12 @@ try:
                 elif forOptionKey == "asof_end_last_quarter":        rtnVal = DateUtil.lastDayInQuarter(DateUtil.incrementDate(calculatedTodayInt, 0, -3, 0))
                 elif forOptionKey == "asof_end_last_month":          rtnVal = DateUtil.incrementDate(DateUtil.firstDayInMonth(calculatedTodayInt), 0, 0, -1)
                 elif forOptionKey == "asof_end_last_week":           rtnVal = DateUtil.incrementDate(DateUtil.firstDayInWeek(calculatedTodayInt), 0, 0, -1)
-                elif forOptionKey == "asof_30_days_ago":             rtnVal = DateUtil.incrementDate(realTodayInt, 0, 0, (-29  * (offsetPeriods + 1)) -offsetPeriods)
-                elif forOptionKey == "asof_60_days_ago":             rtnVal = DateUtil.incrementDate(realTodayInt, 0, 0, (-59  * (offsetPeriods + 1)) -offsetPeriods)
-                elif forOptionKey == "asof_90_days_ago":             rtnVal = DateUtil.incrementDate(realTodayInt, 0, 0, (-89  * (offsetPeriods + 1)) -offsetPeriods)
-                elif forOptionKey == "asof_120_days_ago":            rtnVal = DateUtil.incrementDate(realTodayInt, 0, 0, (-119 * (offsetPeriods + 1)) -offsetPeriods)
-                elif forOptionKey == "asof_180_days_ago":            rtnVal = DateUtil.incrementDate(realTodayInt, 0, 0, (-179 * (offsetPeriods + 1)) -offsetPeriods)
-                elif forOptionKey == "asof_365_days_ago":            rtnVal = DateUtil.incrementDate(realTodayInt, 0, 0, (-364 * (offsetPeriods + 1)) -offsetPeriods)
+                elif forOptionKey == "asof_30_days_ago":             rtnVal = DateUtil.incrementDate(realTodayInt, 0, 0, -30  * (offsetPeriods + 1))
+                elif forOptionKey == "asof_60_days_ago":             rtnVal = DateUtil.incrementDate(realTodayInt, 0, 0, -60  * (offsetPeriods + 1))
+                elif forOptionKey == "asof_90_days_ago":             rtnVal = DateUtil.incrementDate(realTodayInt, 0, 0, -90  * (offsetPeriods + 1))
+                elif forOptionKey == "asof_120_days_ago":            rtnVal = DateUtil.incrementDate(realTodayInt, 0, 0, -120 * (offsetPeriods + 1))
+                elif forOptionKey == "asof_180_days_ago":            rtnVal = DateUtil.incrementDate(realTodayInt, 0, 0, -180 * (offsetPeriods + 1))
+                elif forOptionKey == "asof_365_days_ago":            rtnVal = DateUtil.incrementDate(realTodayInt, 0, 0, -365 * (offsetPeriods + 1))
                 else: raise Exception("Error: asof date key ('%s') invalid?!" %(forOptionKey))
                 return rtnVal
 
